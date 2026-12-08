@@ -19,8 +19,9 @@ function seed() {
     S(6, 'Fitri Handayani', { address: { jalan: 'Jl. Anggrek', rt: '001 / 002', desa: 'Karangkates', kec: 'Sumberpucung', lat: -8.1925, lng: 112.4551 }, slots: [{ n: 6, from: '10:00', to: '12:00' }], surveyDone: true, answers: full, family: { job: 'Guru honorer', dependents: 3, plan: 'kuliah', detail: 'Teknik Mesin' }, visit: { status: 'terjadwal', at: day(4, 10) } }),
     S(7, 'Gilang Ramadhan', { address: { jalan: 'Dsn. Kulon', rt: '002 / 004', desa: 'Kromengan', kec: 'Kromengan', lat: null, lng: null } }),
     S(8, 'Hana Safitri', { address: { jalan: 'Jl. Kenanga', rt: '003 / 001', desa: 'Senggreng', kec: 'Sumberpucung', lat: -8.2054, lng: 112.4422 }, slots: [{ n: 4, from: '14:00', to: '16:00' }], surveyDone: true, answers: full, family: { job: 'Nelayan', dependents: 6, plan: 'belum_tahu', detail: '' } }),
-  ].map((s) => { s.answers = Object.fromEntries(Object.entries(s.answers).filter(([, v]) => v)); return s; }) };
+  ].map((s) => { s.answers = Object.fromEntries(Object.entries(s.answers).filter(([, v]) => v)); s.photos = s.id === 's1' ? [{ id: 'd1', key: 'tempat_ibadah', demo: ph('Tempat ibadah', '#2d64a8', '#1f4e8c') }, { id: 'd2', key: 'meja_belajar', demo: ph('Meja belajar 1', '#3b7a57', '#1f4e3a') }, { id: 'd3', key: 'meja_belajar', demo: ph('Meja belajar 2', '#8a6d3b', '#5c451a') }, { id: 'd4', key: 'tempat_tidur', demo: ph('Tempat tidur', '#7a3b6d', '#4e1f45') }] : []; return s; }) };
 }
+const ph = (label, c1, c2) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="640" height="480" fill="url(#g)"/><text x="320" y="250" font-family="sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">${label}</text><text x="320" y="292" font-family="sans-serif" font-size="20" fill="#fff" opacity=".8" text-anchor="middle">foto contoh (demo)</text></svg>`);
 const loadDemo = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) return d; } catch {} const d = seed(); saveDemo(d); return d; };
 const saveDemo = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 
@@ -45,9 +46,9 @@ export async function loadClass() {
   if (error) throw error; if (!cls) return { className: '-', students: [] };
   const { data: st, error: e2 } = await supabase.from('students').select('id,nis,full_name,religion').eq('class_id', cls.id).order('full_name'); if (e2) throw e2;
   const ids = st.map((s) => s.id); const inn = (t, c = '*') => supabase.from(t).select(c).in('student_id', ids);
-  const [loc, av, ss, vi, an, fp, ec] = await Promise.all([inn('home_locations'), inn('availability_slots'), inn('survey_status'), inn('visits'), inn('survey_answers'), inn('family_profile'), inn('economic_assessment')]);
+  const [loc, av, ss, vi, an, fp, ec, ph2] = await Promise.all([inn('home_locations'), inn('availability_slots'), inn('survey_status'), inn('visits'), inn('survey_answers'), inn('family_profile'), inn('economic_assessment'), supabase.from('survey_photos').select('id,student_id,item_key,created_at').in('student_id', ids).is('deleted_at', null).order('created_at')]);
   const by = (r) => (r.data ?? []).reduce((m, x) => { (m[x.student_id] ??= []).push(x); return m; }, {});
-  const L = by(loc), A = by(av), S = by(ss), V = by(vi), N = by(an), F = by(fp), E = by(ec);
+  const PH = by(ph2), L = by(loc), A = by(av), S = by(ss), V = by(vi), N = by(an), F = by(fp), E = by(ec);
   return { className: cls.name, students: st.map((s) => {
     const l = L[s.id]?.[0], v = (V[s.id] ?? []).filter((x) => !['dibatalkan'].includes(x.status)).sort((a, b) => (b.scheduled_at ?? '').localeCompare(a.scheduled_at ?? ''))[0];
     const answers = {}, wali = {}; for (const r of N[s.id] ?? []) { if (r.layer === 'murid') answers[r.item_key] = { value: r.value, tidy: r.tidy }; else wali[r.item_key] = r.match_status; }
@@ -56,7 +57,7 @@ export async function loadClass() {
       address: l ? { jalan: l.street, rt: l.rt_rw ?? '', desa: l.village ?? '', kec: l.district ?? '', lat: l.lat, lng: l.lng } : null,
       slots: (A[s.id] ?? []).map((x) => ({ n: x.weekday, from: x.start_time.slice(0, 5), to: x.end_time.slice(0, 5) })).sort((a, b) => a.n - b.n),
       surveyDone: !!S[s.id]?.[0]?.submitted_at, answers, wali, family: f ? { job: f.parent_job, dependents: f.dependents, plan: f.plan, detail: f.plan_detail ?? '' } : null,
-      econ: e ? { level: e.level, note: e.note ?? '' } : null, visit: v ? { id: v.id, status: v.status, at: v.scheduled_at } : null };
+      econ: e ? { level: e.level, note: e.note ?? '' } : null, photos: (PH[s.id] ?? []).map((x) => ({ id: x.id, key: x.item_key })), visit: v ? { id: v.id, status: v.status, at: v.scheduled_at } : null };
   }) };
 }
 
@@ -105,4 +106,11 @@ export function prospek(students) {
   const groups = (list) => { const m = new Map(); for (const s of list) { const raw = (s.family.detail ?? '').trim().replace(/\s+/g, ' '); const key = raw.toLowerCase() || '(belum diisi)'; const g = m.get(key) ?? { label: raw || 'Belum diisi', n: 0, students: [] }; g.n++; g.students.push(s); m.set(key, g); } return [...m.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label)); };
   out.groups = { kerja: groups(out.plans.kerja), kuliah: groups(out.plans.kuliah), wirausaha: groups(out.plans.wirausaha) };
   return out;
+}
+
+// Alamat gambar yang bisa dipasang di <img>. Mode asli mengambil lewat fungsi `photos` (butuh login), hasilnya blob sementara.
+export async function photoUrl(p) {
+  if (DEMO) return p.demo;
+  const { fetchPhotoUrl } = await import('./uploadPhoto.js');
+  return fetchPhotoUrl(p.id);
 }

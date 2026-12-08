@@ -95,6 +95,15 @@ export const screens = {
         const w = h('div', { class: 'seq', role: 'radiogroup', 'aria-label': `Pengamatan ${label}` }); const dr = () => w.replaceChildren(...[['Sesuai', 'sesuai'], ['Berbeda', 'berbeda']].map(([t, v]) => h('button', { type: 'button', class: 'pill' + (s.wali[k] === v ? ' on' : ''), role: 'radio', 'aria-checked': String(s.wali[k] === v), onClick: async () => { const prev = s.wali[k]; try { await T.setMatch(C, s, k, v); dr(); } catch (e) { s.wali[k] = prev; show(verr, e.message); } } }, t))); dr();
         return h('div', { class: 'vrow' }, h('div', {}, h('div', { style: 'font-weight:700' }, label), h('div', { class: 'sub', style: 'margin:0' }, valText(k, s.answers[k]))), w); })) : h('div', { class: 'sub' }, 'Murid belum mengirim survey.'), verr);
 
+    // galeri foto bukti (opsional dari murid)
+    const names = Object.fromEntries(S1.map(([k, l]) => [k, l])); const grid = h('div', { class: 'gal' }); const urls = [];
+    const lb = h('div', { class: 'lb', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Foto diperbesar' }); const lbi = h('img', { alt: '' }); const lbc = h('button', { type: 'button', class: 'btn invo', onClick: () => { lb.hidden = true; } }, 'Tutup');
+    lb.append(lbi, lbc); lb.addEventListener('click', (e) => { if (e.target === lb) lb.hidden = true; });
+    const onEsc = (e) => { if (e.key === 'Escape') lb.hidden = true; }; document.addEventListener('keydown', onEsc); ctx.cleanup.push(() => { document.removeEventListener('keydown', onEsc); urls.forEach((u) => u.startsWith('blob:') && URL.revokeObjectURL(u)); });
+    const cells = (s.photos ?? []).map((p, i) => { const label = `${names[p.key] ?? p.key} (foto ${i + 1})`; const b = h('button', { type: 'button', class: 'th', 'aria-label': `Perbesar ${label}`, disabled: true }, h('span', { class: 'spin' })); const cap = h('div', { class: 'thc' }, names[p.key] ?? p.key); grid.append(h('div', { class: 'thw' }, b, cap)); return { p, b, label }; });
+    (async () => { for (let i = 0; i < cells.length; i += 4) await Promise.all(cells.slice(i, i + 4).map(async ({ p, b, label }) => { try { const u = await T.photoUrl(p); urls.push(u); b.replaceChildren(h('img', { src: u, alt: label, loading: 'lazy' })); b.disabled = false; b.addEventListener('click', () => { lbi.src = u; lbi.alt = label; lb.hidden = false; lbc.focus(); }); } catch { b.replaceChildren('Tidak tersedia'); b.classList.add('bad'); } })); })();
+    const galeri = h('div', { class: 'card wide' }, h('h2', {}, `Foto bukti dari murid${s.photos?.length ? ` (${s.photos.length})` : ''}`), h('div', { class: 'sub', style: 'margin:0' }, 'Opsional bagi murid. Foto hanya terlihat oleh Anda dan pihak sekolah yang berwenang.'), s.photos?.length ? grid : h('div', { class: 'sub' }, 'Murid belum mengunggah foto.'), lb);
+
     // ekonomi (hanya guru)
     const L = ['Sangat mampu', 'Mampu', 'Kurang mampu', 'Tidak mampu']; const eerr = errBox(); const enote = h('input', { class: 'inp', type: 'text', placeholder: 'Catatan (opsional)', value: s.econ?.note ?? '' }); const ew = h('div', { class: 'seq', role: 'radiogroup', 'aria-label': 'Kondisi ekonomi' });
     const de = () => ew.replaceChildren(...L.map((t, i) => h('button', { type: 'button', class: 'pill' + (s.econ?.level === i + 1 ? ' on' : ''), role: 'radio', 'aria-checked': String(s.econ?.level === i + 1), onClick: async () => { const prev = s.econ; try { await T.setEcon(C, s, i + 1, enote.value); de(); show(eerr, ''); } catch (e) { s.econ = prev; show(eerr, e.message); } } }, t))); de();
@@ -106,7 +115,7 @@ export const screens = {
     rb.addEventListener('click', async () => { if (!armed) { armed = true; rb.textContent = 'Ketuk lagi untuk benar-benar mereset PIN'; return setTimeout(() => { armed = false; rb.textContent = 'Reset PIN murid'; }, 5000); } busy(rb, true); try { await T.resetPin(s); busy(rb, false, 'PIN direset. Murid aktivasi ulang dengan nama ibu dan tanggal lahir.'); show(rerr, ''); } catch (e) { busy(rb, false, 'Reset PIN murid'); show(rerr, e.message); } });
     const acc = h('div', { class: 'card' }, h('h2', {}, 'Akun murid'), h('div', { class: 'sub', style: 'margin:0' }, 'Dipakai jika murid lupa PIN.'), rb, rerr);
 
-    return { wide: true, title: s.name, nav: nav(ctx, 'g-murid'), body: [h('button', { type: 'button', class: 'chip', style: 'align-self:flex-start', onClick: () => ctx.go('g-murid') }, '← Semua murid'), h('div', { class: 'dash' }, profil, jadwal, ver, eco, acc)], actions: [] };
+    return { wide: true, title: s.name, nav: nav(ctx, 'g-murid'), body: [h('button', { type: 'button', class: 'chip', style: 'align-self:flex-start', onClick: () => ctx.go('g-murid') }, '← Semua murid'), h('div', { class: 'dash' }, profil, jadwal, ver, galeri, eco, acc)], actions: [] };
   },
 
   'g-prospek'(ctx) {
