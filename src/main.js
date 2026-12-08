@@ -8,6 +8,7 @@ import { screens as survey } from './screens/survey.js';
 import { screens as home } from './screens/home.js';
 import { screens as guru } from './screens/guru.js';
 import * as T from './lib/teacher.js';
+import { CONFIG_ERROR } from './lib/supabaseClient.js';
 
 const SCREENS = { ...login, ...onboard, ...survey, ...home, ...guru };
 const root = document.getElementById('root');
@@ -43,4 +44,4 @@ function render() {
   const f = root.querySelector('input:not([type=hidden]),textarea'); if (f && !matchMedia('(pointer:coarse)').matches) f.focus({ preventScroll: true });
 }
 
-(async () => { try { if ((await T.currentRole()) === 'guru') return await ctx.afterGuruLogin(); const me = await api.getMe(); if (me) await ctx.afterLogin(); else render(); } catch { render(); } })();
+if (CONFIG_ERROR) { root.replaceChildren(h('div', { class: 'app' }, h('main', { class: 'shell' }, h('div', { class: 'content' }, h('div', { class: 'card' }, h('h1', {}, 'Konfigurasi belum lengkap'), h('div', { class: 'err', role: 'alert' }, CONFIG_ERROR)))))); } else (async () => { try { if ((await T.currentRole()) === 'guru') return await ctx.afterGuruLogin(); const me = await api.getMe(); if (me) await ctx.afterLogin(); else render(); } catch { render(); } })();
