@@ -23,6 +23,9 @@ Mode asli: guru masuk dengan email dan kata sandi Supabase Auth, perannya `wali_
 ## Prospek lulusan
 Survey bagian 3 kini menanyakan bidang pekerjaan (kerja), jurusan (kuliah), atau bidang usaha (wirausaha), opsional dan dengan saran isian yang tetap bisa diganti teks bebas. Tab Prospek di dashboard wali kelas merangkum jumlah per rencana dan per bidang/jurusan, lengkap dengan nama murid. Database yang sudah berjalan perlu menjalankan `schema-prospek.sql` sekali.
 
+## Foto survey (Nextcloud sekolah)
+Murid mengunggah dan guru melihat foto HANYA lewat Edge Function `photos` (lihat README-edge.md). Fungsi itu satu-satunya yang berbicara dengan Worker/Nextcloud sekolah. Di detail murid, guru melihat galeri foto dengan pembesar. Tanpa fungsi `photos`, unggahan gagal dan survey tetap bisa dikirim tanpa foto.
+
 ## Belum ada
 Peta sungguhan (lokasi memakai GPS peramban dan tautan Google Maps), PWA/offline. Mode asli belum diuji ke Supabase sungguhan.
 

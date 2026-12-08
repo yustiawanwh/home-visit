@@ -1,5 +1,6 @@
 import { h, ic, busy } from '../lib/ui.js';
 import * as T from '../lib/teacher.js';
+import { isDemo } from '../lib/api.js';
 import { S1, S2, TIDY, slug } from './survey.js';
 
 const NAMA = { 1: 'Senin', 2: 'Selasa', 3: 'Rabu', 4: 'Kamis', 5: 'Jumat', 6: 'Sabtu', 7: 'Minggu' };
@@ -27,7 +28,7 @@ export const screens = {
     const err = errBox(); const go = h('button', { type: 'button', class: 'btn main' }, 'Masuk');
     const submit = async () => { show(err, ''); busy(go, true); try { await T.guruLogin(em.value.trim(), pw.value); await ctx.afterGuruLogin(); } catch (e) { busy(go, false, 'Masuk'); show(err, e.message); } };
     go.addEventListener('click', submit); pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-    return { title: 'Wali kelas', body: [h('div', {}, h('h1', {}, 'Masuk wali kelas'), h('div', { class: 'sub' }, 'Gunakan akun guru yang dibuat admin sekolah.')), h('div', { class: 'card' }, h('label', { class: 'lbl' }, 'Email', em), h('label', { class: 'lbl' }, 'Kata sandi', pw), err), h('div', { class: 'note' }, 'Mode demo: isi email dan kata sandi apa saja untuk melihat data contoh.')],
+    return { title: 'Wali kelas', body: [h('div', {}, h('h1', {}, 'Masuk wali kelas'), h('div', { class: 'sub' }, 'Gunakan akun guru yang dibuat admin sekolah.')), h('div', { class: 'card' }, h('label', { class: 'lbl' }, 'Email', em), h('label', { class: 'lbl' }, 'Kata sandi', pw), err), isDemo ? h('div', { class: 'note' }, 'Mode demo: isi email dan kata sandi apa saja untuk melihat data contoh.') : null],
       actions: [h('button', { type: 'button', class: 'btn ghost', onClick: () => ctx.go('ident') }, 'Kembali'), go] };
   },
 
