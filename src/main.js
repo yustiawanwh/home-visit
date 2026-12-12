@@ -31,15 +31,17 @@ const getTheme = () => document.documentElement.dataset.theme || (matchMedia('(p
 try { const t = localStorage.getItem('hv-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
 const toggleTheme = () => { const t = getTheme() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('hv-theme', t); } catch {} render(); };
 
+const SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 function render() {
   ctx.cleanup.splice(0).forEach((f) => f());
   const fn = SCREENS[ctx.screen] ?? SCREENS.ident; const s = fn(ctx);
   const dark = getTheme() === 'dark';
-  const top = h('div', { class: 'top' }, h('div', { class: 'toprow' }, h('span', { class: 'brand' }, s.title ?? 'SMK Brantas Karangkates'), h('button', { type: 'button', class: 'chip', onClick: toggleTheme }, dark ? 'Mode terang' : 'Mode gelap')), s.steps ? stepBar(...s.steps) : null);
-  const hero = s.hero ? h('div', { class: 'hero' }, h('div', { style: 'font-size:13px;font-weight:700;opacity:.85;margin-bottom:auto' }, 'SMK Brantas Karangkates'), h('div', { class: 'big' }, 'Home Visit'), h('div', { style: 'font-size:14px;opacity:.85;margin-top:6px' }, 'Sekolah dan rumah, lebih dekat.')) : null;
+  const top = h('div', { class: 'top' }, h('div', { class: 'toprow' }, h('span', { class: 'brand' }, s.hero ? '' : (s.title ?? 'SMK Brantas Karangkates')), h('div', { style: 'display:flex;gap:8px;align-items:center' }, s.extra ?? null, h('button', { type: 'button', class: 'iconb', onClick: toggleTheme, 'aria-label': dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap', title: dark ? 'Mode terang' : 'Mode gelap', html: dark ? SUN : MOON }))), s.steps ? stepBar(...s.steps) : null);
+  const hero = s.hero ? h('div', { class: 'hero' }, h('div', { style: 'font-size:14px;font-weight:700;opacity:.9;margin-bottom:auto' }, 'SMK Brantas Karangkates'), h('div', { class: 'big' }, 'Home Visit'), h('div', { style: 'font-size:14px;opacity:.85;margin-top:6px' }, 'Sekolah dan rumah, lebih dekat.')) : null;
   const acts = (s.actions ?? []).filter(Boolean);
   const shell = h('main', { class: 'shell', id: 'main' }, top, s.nav ?? null, h('div', { class: 'content' }, hero, ...s.body), acts.length ? h('div', { class: 'actions' }, ...acts) : null);
-  const side = h('aside', { class: 'side', 'aria-hidden': 'true' }, h('div', { style: 'font-size:13px;font-weight:700;opacity:.85' }, 'SMK Brantas Karangkates'), h('div', { class: 'big' }, 'Home Visit'), h('div', { style: 'font-size:16px;opacity:.85;max-width:340px' }, 'Sekolah dan rumah, lebih dekat. Beberapa langkah singkat agar kunjungan wali kelas pas dengan waktu keluargamu.'));
+  const side = h('aside', { class: 'side', 'aria-hidden': 'true' }, h('div', { style: 'font-size:13px;font-weight:700;opacity:.85' }, 'SMK Brantas Karangkates'), h('div', { class: 'big' }, 'Home Visit'), h('div', { style: 'font-size:16px;opacity:.85;max-width:340px' }, 'Kunjungan wali kelas ke rumah murid, dijadwalkan sesuai waktu keluarga.'));
   root.replaceChildren(h('div', { class: 'app' + (s.wide ? ' wide' : '') }, s.wide ? null : side, shell));
   const f = root.querySelector('input:not([type=hidden]),textarea'); if (f && !matchMedia('(pointer:coarse)').matches) f.focus({ preventScroll: true });
 }

@@ -23,7 +23,7 @@ export const screens = {
   ident(ctx) {
     const ibu = field('Nama ibu kandung', { type: 'text', autocomplete: 'off', placeholder: 'Tanpa gelar', value: ctx.f.ibu ?? '' });
     const lhr = field('Tanggal lahir', { type: 'date', value: ctx.f.lahir ?? '' });
-    const err = errBox(); const go = h('button', { type: 'button', class: 'btn main' }, 'Lanjut', ic('arrow', 18));
+    const err = errBox(); const go = h('button', { type: 'button', class: 'btn main' }, 'Lanjut');
     const submit = async () => {
       const mother = ibu.querySelector('input').value.trim(), birthDate = lhr.querySelector('input').value;
       ctx.f.ibu = mother; ctx.f.lahir = birthDate;
@@ -31,14 +31,14 @@ export const screens = {
       show(err, ''); busy(go, true);
       try { const r = await api.verifyIdentity({ mother, birthDate, nis: ctx.f.nis }); ctx.login = { token: r.setup_token, birthDate }; ctx.go('buat'); }
       catch (e) {
-        busy(go, false, ['Lanjut', ic('arrow', 18)]);
+        busy(go, false, 'Lanjut');
         if (e.status === 409 && e.data?.need_nis) return ctx.go('nis');
         if (e.status === 409 && e.data?.has_pin) return ctx.go('ada');
         show(err, e.status === 401 ? GENERIC : e.message);
       }
     };
     go.addEventListener('click', submit);
-    return { hero: true, body: [h('div', { class: 'card' }, h('div', {}, h('h2', {}, 'Masuk akun murid'), h('div', { class: 'sub' }, 'Gunakan data sesuai Kartu Keluarga.')), ibu, lhr, err), h('button', { type: 'button', class: 'linkb', onClick: () => ctx.go('guru') }, 'Masuk sebagai guru')], actions: [go] };
+    return { hero: true, body: [h('div', {}, h('h1', {}, 'Masuk akun murid'), h('div', { class: 'sub' }, 'Pertama kali masuk, gunakan nama ibu dan tanggal lahir sesuai Kartu Keluarga.')), h('div', { class: 'card' }, ibu, lhr, err)], extra: h('button', { type: 'button', class: 'linkb', style: 'font-size:14px', onClick: () => ctx.go('guru') }, 'Masuk sebagai guru'), actions: [go] };
   },
   nis(ctx) {
     const nis = field('NIS', { type: 'text', inputMode: 'numeric', autocomplete: 'off', placeholder: 'Nomor induk siswa' });
@@ -83,6 +83,6 @@ function pinScreen(ctx, mode) {
   if (ctx.flash && mode === 'buat') { show(err, ctx.flash); ctx.flash = null; }
   const stepIdx = { buat: 1, ulang: 2 }[mode];
   return { title: mode === 'masuk' ? 'Masuk' : 'Aktivasi akun', steps: stepIdx ? [stepIdx, 3] : null,
-    body: [h('div', {}, h('h1', {}, titles[0]), h('div', { class: 'sub' }, titles[1])), h('div', { class: 'card', style: 'gap:12px' }, nisField, kp.dots, err), kp.pad],
+    body: [h('div', {}, h('h1', {}, titles[0]), h('div', { class: 'sub' }, titles[1])), h('div', { class: 'card', style: 'gap:14px' }, nisField, kp.dots, h('div', { class: 'kbhint' }, 'Ketik angka dengan papan ketik. Backspace untuk menghapus.'), err), kp.pad],
     actions: [mode !== 'buat' || true ? h('button', { type: 'button', class: 'btn ghost', onClick: () => ctx.go(mode === 'ulang' ? 'buat' : mode === 'masuk' ? 'ada' : 'ident') }, 'Kembali') : null, go] };
 }

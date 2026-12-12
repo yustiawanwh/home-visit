@@ -21,7 +21,7 @@ export const screens = {
       if (!/^\d{1,3}\s*\/\s*\d{1,3}$/.test(a.rt)) return show(err, 'Isi RT / RW dengan format 003 / 005.');
       ctx.go('lokasi');
     });
-    return { title: 'Alamat dan lokasi rumah', steps: [0, STEPS], body: [h('div', {}, h('h1', {}, 'Cek alamat rumah'), h('div', { class: 'sub' }, 'Ini data dari sekolah. Perbaiki jika ada yang tidak sesuai.')), h('div', { class: 'card', style: 'gap:14px' }, i.jalan, h('div', { class: 'grid2f' }, i.rt, i.desa), i.kec, i.patokan, err)], actions: [ctx.edit ? back(ctx, 'home') : null, go] };
+    return { title: 'Alamat dan lokasi rumah', steps: [0, STEPS], body: [h('div', {}, h('h1', {}, 'Cek alamat rumah'), h('div', { class: 'sub' }, 'Ini data dari sekolah. Perbaiki jika ada yang tidak sesuai.')), h('div', { class: 'card' }, i.jalan, h('div', { class: 'grid2f' }, i.rt, i.desa), i.kec, i.patokan, err)], actions: [ctx.edit ? back(ctx, 'home') : null, go] };
   },
   lokasi(ctx) {
     const a = ctx.address; const err = errBox();
@@ -38,16 +38,16 @@ export const screens = {
     });
     const next = h('button', { type: 'button', class: 'btn main' }, a.lat != null ? 'Simpan lokasi' : 'Lewati dulu');
     next.addEventListener('click', async () => { busy(next, true); try { await api.saveAddress(ctx.me, a); ctx.me.address = { ...a }; ctx.go(after(ctx, 'jadwal')); } catch (e) { busy(next, false, 'Simpan lokasi'); show(err, e.message); } });
-    return { title: 'Alamat dan lokasi rumah', steps: [1, STEPS], body: [h('div', {}, h('h1', {}, 'Tandai lokasi rumah'), h('div', { class: 'sub' }, 'Agar wali kelas bisa menemukan rumahmu dengan peta. Hanya wali kelasmu yang melihatnya.')), h('div', { class: 'card', style: 'padding:14px;gap:12px' }, info, mark, link, err)], actions: [back(ctx, 'alamat'), next] };
+    return { title: 'Alamat dan lokasi rumah', steps: [1, STEPS], body: [h('div', {}, h('h1', {}, 'Tandai lokasi rumah'), h('div', { class: 'sub' }, 'Agar wali kelas bisa menemukan rumahmu dengan peta. Hanya wali kelasmu yang melihatnya.')), h('div', { class: 'card', style: 'gap:14px' }, info, mark, link, err)], actions: [back(ctx, 'alamat'), next] };
   },
   jadwal(ctx) {
-    const d = ctx.slots; const err = errBox(); const list = h('div', { class: 'card', style: 'padding:6px 16px;gap:0' });
+    const d = ctx.slots; const err = errBox(); const list = h('div', { class: 'surface' });
     const note = field('Catatan untuk wali kelas', { type: 'text', placeholder: 'Contoh: ayah kerja shift, ibu di rumah setelah Zuhur', value: ctx.slotNote ?? '' }, 'Opsional');
     const draw = () => list.replaceChildren(...[1, 2, 3, 4, 5, 6].map((n) => {
       const s = d[n]; const row = h('div', { class: 'dayrow' });
       const b = h('button', { type: 'button', class: 'dayb', role: 'checkbox', 'aria-checked': String(!!s), onClick: () => { if (s) delete d[n]; else d[n] = { from: '15:00', to: '17:00' }; draw(); } }, h('span', { class: 'box' + (s ? ' on' : ''), html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' }), NAMA[n]);
       row.append(b);
-      if (s) row.append(h('div', { style: 'display:flex;align-items:center;gap:8px' }, h('input', { class: 'tm', type: 'time', 'aria-label': `${NAMA[n]} mulai`, value: s.from, onChange: (e) => { s.from = e.target.value; } }), '–', h('input', { class: 'tm', type: 'time', 'aria-label': `${NAMA[n]} selesai`, value: s.to, onChange: (e) => { s.to = e.target.value; } })));
+      if (s) row.append(h('div', { class: 'trange' }, h('input', { class: 'tm', type: 'time', 'aria-label': `${NAMA[n]} mulai`, value: s.from, onChange: (e) => { s.from = e.target.value; } }), '–', h('input', { class: 'tm', type: 'time', 'aria-label': `${NAMA[n]} selesai`, value: s.to, onChange: (e) => { s.to = e.target.value; } })));
       return row;
     })); draw();
     const go = h('button', { type: 'button', class: 'btn main' }, 'Lanjut');
