@@ -34,6 +34,7 @@ export async function currentRole() {
 export async function guruLogin(email, password) {
   if (DEMO) { await wait(); if (!email || !password) throw new Error('Isi email dan kata sandi.'); try { localStorage.setItem(ROLE, 'guru'); } catch {} return; }
   const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) console.error('[login guru]', error, error?.cause ?? '');
   if (error) {
     const m = (error.message ?? '').toLowerCase();
     if (error.code === 'email_provider_disabled' || m.includes('email logins are disabled') || m.includes('provider is not enabled')) throw new Error('Login email dimatikan di Supabase. Aktifkan di Authentication > Sign In / Providers > Email (Enable Email provider), dan matikan hanya "Allow new users to sign up".');
@@ -41,7 +42,7 @@ export async function guruLogin(email, password) {
     if (m.includes('email not confirmed')) throw new Error('Email akun ini belum dikonfirmasi. Di Supabase: Authentication > Users, buka akun lalu konfirmasi (atau buat ulang dengan Auto Confirm).');
     if (m.includes('invalid login')) throw new Error('Email atau kata sandi salah. Pastikan tidak ada spasi di awal/akhir, dan akun dibuat dengan kata sandi.');
     if (m.includes('api key') || error.status === 401 || error.status === 403) throw new Error('Kunci Supabase di aplikasi tidak dikenali. Periksa VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY, lalu jalankan ulang deploy.');
-    if (m.includes('failed to fetch') || error.status === 0) throw new Error('Tidak bisa menghubungi Supabase. Periksa VITE_SUPABASE_URL dan koneksi internet.');
+    if (m.includes('failed to fetch') || error.status === 0) throw new Error('Permintaan ke Supabase tidak terkirim. Detail: ' + (error.message || 'tanpa keterangan') + '. Buka F12 > Console untuk keterangan lengkap.');
     throw new Error('Gagal masuk: ' + (error.message ?? 'galat tidak dikenal'));
   }
   if ((await currentRole()) !== 'guru') { await supabase.auth.signOut(); throw new Error('Berhasil masuk, tetapi akun ini belum terdaftar sebagai wali kelas. Jalankan: insert into profiles(id, role, full_name) values (UUID-AKUN, \'wali_kelas\', \'Nama Guru\');'); }
