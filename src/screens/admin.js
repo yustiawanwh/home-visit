@@ -14,6 +14,7 @@ const TABS = [['kelas', 'Kelas'], ['murid', 'Murid'], ['guru', 'Guru'], ['impor'
 
 async function loadAll(ctx) {
   const [classes, students, staff] = await Promise.all([A.listClasses(), A.listStudents(), A.listStaff()]);
+  if (!Array.isArray(classes) || !Array.isArray(students) || !Array.isArray(staff)) throw new Error('Data dari server tidak lengkap. Muat ulang halaman.');
   ctx.adm = { classes, students, staff };
 }
 function needData(ctx, screen) {
