@@ -39,6 +39,13 @@ async function call(action, body = {}) {
   if (!res.ok) throw err(data.error ?? data.message ?? `Gagal (${res.status}).`, res.status);
   return data;
 }
+// Balasan harus memuat kunci yang diharapkan. Jika tidak, yang terpasang bukan kode fungsi admin (misalnya contoh bawaan Supabase).
+const WRONG_FN = 'Fungsi "admin" di Supabase membalas tanpa data. Pastikan isinya adalah seluruh isi admin-satu-berkas.ts (bukan kode contoh bawaan), lalu deploy ulang.';
+async function callFor(action, key, body) {
+  const data = await call(action, body);
+  if (!data || !(key in data)) throw err(WRONG_FN, 502);
+  return data[key];
+}
 
 // ---------- pengaturan ----------
 export async function getSettings() {
@@ -103,9 +110,9 @@ export async function deleteClass(id, studentCount) {
 }
 
 // ---------- murid & guru (lewat Edge Function, karena butuh hash nama ibu / akun Auth) ----------
-export async function listStudents() { if (DEMO) { await wait(150); return demo().students; } return (await call('list_students')).students; }
+export async function listStudents() { if (DEMO) { await wait(150); return demo().students; } return callFor('list_students', 'students'); }
 export async function saveStudent(s) {
-  if (!DEMO) return (await call('save_student', s)).student;
+  if (!DEMO) return callFor('save_student', 'student', s);
   await wait(); const d = demo();
   const nis = String(s.nis ?? '').trim(), dob = toIsoDate(s.birth_date ?? '');
   if (!/^\d{3,20}$/.test(nis)) throw err('NIS harus angka 3-20 digit.');
@@ -126,9 +133,9 @@ export async function resetStudentPin(id) {
   if (DEMO) { await wait(); const d = demo(); const s = d.students.find((x) => x.id === id); if (s) s.has_pin = false; save(KEY, d); return; }
   const { error } = await supabase.rpc('reset_student_pin', { sid: id }); if (error) throw err(error.message);
 }
-export async function listStaff() { if (DEMO) { await wait(150); return demo().staff; } return (await call('list_staff')).staff; }
+export async function listStaff() { if (DEMO) { await wait(150); return demo().staff; } return callFor('list_staff', 'staff'); }
 export async function saveStaff(s, meId) {
-  if (!DEMO) return (await call('save_staff', s)).staff;
+  if (!DEMO) return callFor('save_staff', 'staff', s);
   await wait(); const d = demo();
   if ((s.full_name ?? '').trim().length < 2) throw err('Nama guru wajib diisi.');
   if (!STAFF_ROLES.includes(s.role)) throw err('Peran tidak dikenal.');
@@ -148,7 +155,7 @@ export async function deleteStaff(id, meId) {
 
 // ---------- impor ----------
 export async function previewImport(rows, year) {
-  if (!DEMO) return call('preview_import', { rows, school_year: year });
+  if (!DEMO) { const d = await call('preview_import', { rows, school_year: year }); if (!d?.summary) throw err(WRONG_FN, 502); return d; }
   await wait(300); const d = demo();
   const { ok, problems } = await checkRows(rows, DEMO_PEPPER);
   const have = new Set(d.students.map((s) => s.nis)), cls = new Set(d.classes.filter((c) => c.school_year === year).map((c) => c.name));
@@ -157,7 +164,7 @@ export async function previewImport(rows, year) {
   return { summary: { total: rows.length, siap: ok.length, bermasalah: problems.length, baru: ok.filter((r) => !have.has(r.nis)).length, diperbarui: ok.filter((r) => have.has(r.nis)).length, kelasBaru: Object.keys(perKelas).filter((k) => !cls.has(k)).sort(), perKelas, perluNis: [...g.values()].filter((n) => n > 1).reduce((a, n) => a + n, 0) }, problems: problems.slice(0, 200) };
 }
 export async function runImport(rows, year) {
-  if (!DEMO) return call('import', { rows, school_year: year });
+  if (!DEMO) { const d = await call('import', { rows, school_year: year }); if (d?.imported == null) throw err(WRONG_FN, 502); return d; }
   await wait(500); const d = demo(); const { ok, problems } = await checkRows(rows, DEMO_PEPPER);
   if (!ok.length) throw err('Tidak ada baris yang bisa diimpor.');
   for (const r of ok) {
