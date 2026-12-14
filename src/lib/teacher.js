@@ -1,7 +1,8 @@
 // Data wali kelas. Mode DEMO memakai data contoh di localStorage; mode asli memakai Supabase (RLS memastikan hanya kelasnya sendiri).
 import { DEMO, supabase } from './supabaseClient.js';
 
-export const SCHOOL = { lat: -8.1953, lng: 112.4528 }; // titik awal pengurutan rute (ganti dengan koordinat sekolah)
+export const SCHOOL = { lat: -8.1953, lng: 112.4528 }; // cadangan bila koordinat belum diisi di Pengaturan
+export const schoolPoint = (st) => (st?.school_lat != null && st?.school_lng != null ? { lat: Number(st.school_lat), lng: Number(st.school_lng) } : SCHOOL);
 const KEY = 'hv-demo-guru', ROLE = 'hv-demo-role';
 const wait = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 const day = (n, h = 9) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, 0, 0, 0); return d.toISOString(); };

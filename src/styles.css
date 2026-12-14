@@ -214,3 +214,39 @@ a.tag{text-decoration:none}
 }
 .navb{padding:0 12px;font-size:15px}
 @media (max-width:380px){.navb{padding:0 9px;font-size:14px}.nav{gap:0;padding:0 12px}}
+
+/* ---------- data sekolah & pengaturan ---------- */
+.sel{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2356637a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
+.inp:disabled{opacity:.6;cursor:not-allowed}
+.segtabs{display:flex;gap:4px;padding:4px;background:var(--line2);border-radius:var(--r-ctl);align-self:flex-start;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.segtab{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;font-weight:700;color:var(--mut);white-space:nowrap}
+.segtab.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(20,33,58,.12)}
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.listhead .btn.soft{align-self:auto}
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:720px){.filters{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.empty{color:var(--mut);font-size:14px;padding:20px 0;max-width:60ch}
+.loading{display:flex;align-items:center;gap:10px;color:var(--mut);font-weight:700;padding:24px 0}
+.okmsg{font-size:14px;font-weight:700;color:var(--ok)}.okmsg[hidden]{display:none}
+.btn.danger{background:transparent;color:var(--err);border:1.5px solid color-mix(in srgb,var(--err) 45%,transparent);flex:none;font-weight:700}
+.btn.grow0{flex:none;align-self:flex-start}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px}
+.card.form{max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (min-width:720px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.statn{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.stat.warn .statn{color:var(--err)}
+.filepick{display:flex;flex-direction:column;gap:2px;padding:16px;border:1.5px dashed var(--line);border-radius:var(--r-ctl);background:var(--surface);cursor:pointer;max-width:640px}
+.filepick:hover{border-color:var(--pri)}.fp-main{font-weight:800;color:var(--pri);overflow-wrap:anywhere}
+#csvfile:focus-visible+.filepick{outline:3px solid var(--acc);outline-offset:2px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.iconb.on{border-color:var(--pri);color:var(--pri);background:var(--tint)}
+.navi{display:none}
+
+/* menu guru: bilah bawah di HP, tab atas di tablet/laptop */
+@media (max-width:719px){
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);border-bottom:0;padding:0 4px env(safe-area-inset-bottom);gap:0;justify-content:space-around}
+  .navb{flex:1;min-width:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;font-size:12px;border-bottom:0;border-top:3px solid transparent}
+  .navb.on{border-top-color:var(--pri)}
+  .navi{display:flex}
+  .app.hasnav .content{padding-bottom:96px}
+}

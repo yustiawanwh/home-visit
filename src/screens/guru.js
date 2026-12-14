@@ -15,11 +15,6 @@ const TAG = { 'Belum survey': 'tag', Menunggu: 'tag warn', Terjadwal: 'tag', Sel
 const tag = (s) => h('span', { class: TAG[s] ?? 'tag' }, s);
 const mapsLink = (cls, href, text, kind = 'soft') => h('a', { class: 'btn ' + kind, href, target: '_blank', rel: 'noopener' }, ic('pin', 18), text);
 
-export const logoutBtn = (ctx) => h('button', { type: 'button', class: 'chip', style: 'min-height:44px', onClick: async () => { await T.guruLogout(); ctx.g = null; ctx.go('ident'); } }, 'Keluar');
-function nav(ctx, active) {
-  const t = (id, label) => h('button', { type: 'button', class: 'navb' + (active === id ? ' on' : ''), 'aria-current': active === id ? 'page' : null, onClick: () => ctx.go(id) }, label);
-  return h('nav', { class: 'nav', 'aria-label': 'Menu wali kelas' }, t('g-home', 'Beranda'), t('g-murid', 'Murid'), t('g-rute', 'Rute'), t('g-prospek', 'Prospek'));
-}
 const row = (ctx, s, right) => h('button', { type: 'button', class: 'lrow', onClick: () => { ctx.gId = s.id; ctx.go('g-detail'); } }, h('span', { class: 'av' }, initials(s.name)), h('span', { class: 'lmain' }, h('span', { class: 'lname' }, s.name), h('span', { class: 'lsub' }, right ?? '')), tag(T.statusOf(s)));
 
 export const screens = {
@@ -45,7 +40,7 @@ export const screens = {
     const act = h('div', { class: 'card' }, h('h2', {}, 'Perlu tindakan'), todo.length ? h('div', { class: 'list' }, ...todo.map((s) => row(ctx, s, `Survey masuk, ${T.verifiedCount(s)} dari ${Object.keys(s.answers).length} terverifikasi`))) : h('div', { class: 'sub' }, 'Tidak ada. Semua survey yang masuk sudah dijadwalkan.'));
     const belum = st.filter((s) => !s.surveyDone);
     const bel = belum.length ? h('div', { class: 'card wide' }, h('h2', {}, `Belum mengisi survey (${belum.length})`), h('div', { class: 'list' }, ...belum.map((s) => row(ctx, s, `NIS ${s.nis}`)))) : null;
-    return { wide: true, title: `Kelas ${C.className}`, extra: logoutBtn(ctx), nav: nav(ctx, 'g-home'), body: [h('div', {}, h('h1', {}, 'Dashboard wali kelas'), h('div', { class: 'sub' }, `${n} murid di kelas ${C.className}`)), h('div', { class: 'dash' }, hero, prog, act, bel)], actions: [] };
+    return { wide: true, title: `Kelas ${C.className}`, body: [h('div', {}, h('h1', {}, 'Dashboard wali kelas'), h('div', { class: 'sub' }, `${n} murid di kelas ${C.className}`)), h('div', { class: 'dash' }, hero, prog, act, bel)], actions: [] };
   },
 
   'g-murid'(ctx) {
@@ -57,7 +52,7 @@ export const screens = {
       list.replaceChildren(...(rows.length ? rows.map((s) => row(ctx, s, `NIS ${s.nis}${s.visit?.at ? ', ' + fmtDay(s.visit.at) : ''}`)) : [h('div', { style: 'padding:20px 0;text-align:center;color:var(--mut);font-size:13px' }, 'Tidak ada murid yang cocok.')]));
     };
     const q = h('input', { class: 'inp', type: 'search', placeholder: 'Cari nama atau NIS', 'aria-label': 'Cari murid', value: ctx.gQ, onInput: (e) => { ctx.gQ = e.target.value; draw(); } }); draw();
-    return { wide: true, title: `Kelas ${ctx.g.className}`, extra: logoutBtn(ctx), nav: nav(ctx, 'g-murid'), body: [h('h1', {}, 'Murid'), q, chips, list], actions: [] };
+    return { wide: true, title: `Kelas ${ctx.g.className}`, body: [h('h1', {}, 'Murid'), q, chips, list], actions: [] };
   },
 
   'g-detail'(ctx) {
@@ -116,7 +111,7 @@ export const screens = {
     rb.addEventListener('click', async () => { if (!armed) { armed = true; rb.textContent = 'Ketuk lagi untuk benar-benar mereset PIN'; return setTimeout(() => { armed = false; rb.textContent = 'Reset PIN murid'; }, 5000); } busy(rb, true); try { await T.resetPin(s); busy(rb, false, 'PIN direset. Murid aktivasi ulang dengan nama ibu dan tanggal lahir.'); show(rerr, ''); } catch (e) { busy(rb, false, 'Reset PIN murid'); show(rerr, e.message); } });
     const acc = h('div', { class: 'card' }, h('h2', {}, 'Akun murid'), h('div', { class: 'sub', style: 'margin:0' }, 'Dipakai jika murid lupa PIN.'), rb, rerr);
 
-    return { wide: true, title: s.name, extra: logoutBtn(ctx), nav: nav(ctx, 'g-murid'), body: [h('button', { type: 'button', class: 'linkb', onClick: () => ctx.go('g-murid') }, 'Kembali ke daftar murid'), h('div', { class: 'dash two' }, profil, jadwal, ver, galeri, eco, acc)], actions: [] };
+    return { wide: true, title: s.name, body: [h('button', { type: 'button', class: 'linkb', onClick: () => ctx.go('g-murid') }, 'Kembali ke daftar murid'), h('div', { class: 'dash two' }, profil, jadwal, ver, galeri, eco, acc)], actions: [] };
   },
 
   'g-prospek'(ctx) {
@@ -126,18 +121,18 @@ export const screens = {
     const grp = (k) => h('div', { class: 'card' }, h('h2', {}, `${T.PLAN[k]}: ${T.DETAIL_LABEL[k].toLowerCase()}`),
       P.groups[k].length ? h('div', { class: 'list' }, ...P.groups[k].map((g) => h('div', { class: 'pgrp' }, h('div', { style: 'display:flex;justify-content:space-between;gap:8px' }, h('span', { style: 'font-weight:700' }, g.label), h('span', { class: 'tag' }, `${g.n} murid`)), h('div', { class: 'seq' }, ...g.students.map((s) => h('button', { type: 'button', class: 'chip', onClick: () => { ctx.gId = s.id; ctx.go('g-detail'); } }, s.name)))))) : h('div', { class: 'sub' }, 'Belum ada murid yang memilih ini.'));
     const none = P.none.length ? h('div', { class: 'card wide' }, h('h2', {}, `Belum menjawab (${P.none.length})`), h('div', { class: 'seq' }, ...P.none.map((s) => h('button', { type: 'button', class: 'chip', onClick: () => { ctx.gId = s.id; ctx.go('g-detail'); } }, s.name)))) : null;
-    return { wide: true, title: `Kelas ${ctx.g.className}`, extra: logoutBtn(ctx), nav: nav(ctx, 'g-prospek'), body: [h('div', {}, h('h1', {}, 'Prospek lulusan'), h('div', { class: 'sub' }, 'Dari jawaban murid. Nama bidang yang sama ditulis berbeda huruf besar-kecilnya dihitung satu.')), h('div', { class: 'dash' }, sum, grp('kerja'), grp('kuliah'), grp('wirausaha'), none)], actions: [] };
+    return { wide: true, title: `Kelas ${ctx.g.className}`, body: [h('div', {}, h('h1', {}, 'Prospek lulusan'), h('div', { class: 'sub' }, 'Dari jawaban murid. Nama bidang yang sama ditulis berbeda huruf besar-kecilnya dihitung satu.')), h('div', { class: 'dash' }, sum, grp('kerja'), grp('kuliah'), grp('wirausaha'), none)], actions: [] };
   },
 
   'g-rute'(ctx) {
     const st = ctx.g.students; const sched = st.filter((s) => s.visit?.status === 'terjadwal' && s.visit.at).sort((a, b) => a.visit.at.localeCompare(b.visit.at));
-    const near = st.filter((s) => !s.visit && s.address).map((s) => ({ s, d: T.km(T.SCHOOL, s.address) })).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
+    const near = st.filter((s) => !s.visit && s.address).map((s) => ({ s, d: T.km(T.schoolPoint(ctx.settings), s.address) })).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
     const all = T.mapsRoute(sched);
     const r1 = h('div', { class: 'card' }, h('h2', {}, 'Kunjungan terjadwal'), h('div', { class: 'sub', style: 'margin:0' }, 'Urut menurut tanggal. Rute gabungan maksimal 10 titik dan hanya memuat rumah yang sudah ditandai.'),
       sched.length ? h('div', { class: 'list' }, ...sched.map((s, i) => h('div', { class: 'lrow static' }, h('span', { class: 'av' }, String(i + 1)), h('span', { class: 'lmain' }, h('span', { class: 'lname' }, s.name), h('span', { class: 'lsub' }, `${fmtDay(s.visit.at)}, pukul ${fmtTime(s.visit.at)}`)), h('a', { class: 'tag', href: T.mapsTo(s.address), target: '_blank', rel: 'noopener', 'aria-label': `Arah ke rumah ${s.name}` }, 'Arah')))) : h('div', { class: 'sub' }, 'Belum ada kunjungan terjadwal.'),
       all ? mapsLink(null, all, 'Buka seluruh rute di Google Maps', 'main') : null);
     const r2 = h('div', { class: 'card' }, h('h2', {}, 'Belum dijadwalkan, terdekat dari sekolah'), h('div', { class: 'sub', style: 'margin:0' }, 'Jarak lurus dari sekolah, sebagai bantuan memilih urutan.'),
       near.length ? h('div', { class: 'list' }, ...near.map(({ s, d }) => row(ctx, s, `${d != null ? d.toFixed(1).replace('.', ',') + ' km' : 'Lokasi belum ditandai'}, ${s.address.desa}`))) : h('div', { class: 'sub' }, 'Semua murid sudah terjadwal.'));
-    return { wide: true, title: `Kelas ${ctx.g.className}`, extra: logoutBtn(ctx), nav: nav(ctx, 'g-rute'), body: [h('h1', {}, 'Rute kunjungan'), h('div', { class: 'dash' }, r1, r2)], actions: [] };
+    return { wide: true, title: `Kelas ${ctx.g.className}`, body: [h('h1', {}, 'Rute kunjungan'), h('div', { class: 'dash' }, r1, r2)], actions: [] };
   },
 };
